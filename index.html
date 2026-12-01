@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prateek Hospital and Research Centre | Pilani</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            medical: {
+              navy: '#0b2545',
+              blue: '#134074',
+              sky: '#eef4ed',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Emergency & Address Bar -->
+  <div class="bg-medical-navy text-white text-xs sm:text-sm py-2.5 px-4 no-print border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="flex items-center gap-2 text-slate-200 text-center sm:text-left">
+        <i class="fa-solid fa-location-dot text-brand-400"></i>
+        <span>Ward No. 18, Near Bhagat Singh Circle, Pilani (Rajasthan) - 333031</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="tel:+918955617466" class="flex items-center gap-1.5 text-rose-300 hover:text-rose-200 transition">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+          </span>
+          <span>24/7 Emergency: +91-8955617466</span>
+        </a>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <a href="tel:+918875282260" class="hidden md:inline text-slate-200 hover:text-white transition">+91-8875282260</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <!-- Brand Logo -->
+        <div onclick="switchView('home')" class="flex items-center gap-3 cursor-pointer group">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-600 to-medical-navy flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+            <i class="fa-solid fa-hospital text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-medical-navy leading-tight tracking-tight">PRATEEK HOSPITAL</h1>
+            <p class="text-[11px] sm:text-xs font-semibold text-brand-700 tracking-wide uppercase">& Research Centre • Always Dedicated to Service</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+          <button onclick="switchView('home')" class="nav-link hover:text-brand-700 transition" data-view="home">Home</button>
+          <button onclick="switchView('doctors')" class="nav-link hover:text-brand-700 transition" data-view="doctors">Specialists & Facilities</button>
+          <button onclick="switchView('timings')" class="nav-link hover:text-brand-700 transition" data-view="timings">OPD Timings & Fees</button>
+          <button onclick="switchView('booking')" class="nav-link hover:text-brand-700 transition" data-view="booking">Book OPD Appointment</button>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div id="nav-patient-area" class="flex items-center gap-2">
+            <!-- Populated dynamically via JS -->
+          </div>
+          <button onclick="switchView('admin')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-shield text-medical-navy"></i>
+            <span class="hidden sm:inline">Admin Portal</span>
+          </button>
+          <!-- Mobile Menu Toggle -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+      <button onclick="switchView('home'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700">Home</button>
+      <button onclick="switchView('doctors'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700">Specialists & Facilities</button>
+      <button onclick="switchView('timings'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700">OPD Timings & Fees</button>
+      <button onclick="switchView('booking'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-semibold text-brand-700 bg-brand-50">Book OPD Appointment</button>
+      <button onclick="switchView('admin'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-slate-100">Hospital Admin Login</button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-section">
+      <!-- Hero Banner -->
+      <div class="relative bg-gradient-to-br from-medical-navy via-medical-blue to-brand-900 text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+          <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-brand-200 text-xs sm:text-sm font-semibold">
+                <i class="fa-solid fa-heart-pulse text-rose-400"></i>
+                <span>Always Dedicated to Service • 24×7 Multi-Speciality Care</span>
+              </div>
+              <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Prateek Hospital <span class="text-brand-300">& Research Centre</span>
+              </h2>
+              <p class="text-slate-200 text-base sm:text-lg max-w-2xl leading-relaxed">
+                Trusted healthcare in Pilani providing 24-hour emergency, advanced laparoscopic surgeries, maternity & child care, orthopaedics, urology, and cashless treatment under Government Health Schemes.
+              </p>
+
+              <!-- Government Schemes Badges -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-white">ECHS Scheme</p>
+                    <p class="text-[11px] text-slate-300">24-Hr Free Treatment</p>
+                  </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-notes-medical"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-white">RGHS Scheme</p>
+                    <p class="text-[11px] text-slate-300">24-Hr Free Treatment</p>
+                  </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-hand-holding-medical"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-white">Mukhyamantri Yojana</p>
+                    <p class="text-[11px] text-slate-300">24-Hr Free Treatment</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CTA Buttons -->
+              <div class="flex flex-wrap gap-4 pt-2">
+                <button onclick="switchView('booking')" class="px-6 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-medical-navy font-bold text-sm sm:text-base shadow-lg shadow-brand-950/30 transition flex items-center gap-2">
+                  <i class="fa-solid fa-calendar-check"></i>
+                  <span>Book OPD Appointment Online</span>
+                </button>
+                <button onclick="switchView('timings')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                  <i class="fa-regular fa-clock"></i>
+                  <span>Check OPD Timings & Fees</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick OPD Card on Hero -->
+            <div class="lg:col-span-5">
+              <div class="bg-white text-slate-800 rounded-2xl p-6 sm:p-7 shadow-2xl border border-slate-100">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Instant OPD Schedule</span>
+                    <h3 class="text-lg font-extrabold text-medical-navy">Today's OPD Timings & Fees</h3>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Open 24×7</span>
+                </div>
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-medium text-slate-700"><i class="fa-regular fa-sun text-amber-500 mr-2"></i>9:00 AM – 1:30 PM</span>
+                    <span class="font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-lg">₹200</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-medium text-slate-700"><i class="fa-solid fa-cloud-sun text-orange-500 mr-2"></i>1:30 PM – 5:00 PM</span>
+                    <span class="font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">₹300</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-medium text-slate-700"><i class="fa-solid fa-mug-hot text-teal-600 mr-2"></i>5:00 PM – 6:30 PM</span>
+                    <span class="font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-lg">₹200</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="font-medium text-slate-700"><i class="fa-solid fa-moon text-indigo-500 mr-2"></i>6:30 PM – 8:00 PM</span>
+                    <span class="font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">₹300</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                    <span class="font-medium text-rose-900"><i class="fa-solid fa-truck-medical text-rose-600 mr-2"></i>After 8:00 PM (Night OPD)</span>
+                    <span class="font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">₹300</span>
+                  </div>
+                </div>
+                <button onclick="switchView('booking')" class="mt-5 w-full py-3 rounded-xl bg-medical-navy hover:bg-medical-blue text-white font-bold text-sm transition shadow-md">
+                  Proceed to Patient Signup & Booking →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specialist Doctors Preview -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-700">Experienced Medical Panel</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-medical-navy mt-1">Our Hospital Specialist Team</h3>
+          </div>
+          <button onclick="switchView('doctors')" class="text-sm font-bold text-brand-700 hover:text-brand-800 flex items-center gap-1">
+            View All Facilities & Services <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div id="home-doctors-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Hospital Key Facilities Banner -->
+      <div class="bg-white border-y border-slate-200 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-700">24-Hour Comprehensive Care</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-medical-navy mt-1">Advanced Facilities & Services</h3>
+            <p class="text-slate-600 text-sm sm:text-base mt-2">Equipped with modern operation theatres, diagnostic labs, and 24×7 emergency ambulance support.</p>
+          </div>
+          <div id="facilities-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SPECIALISTS & FACILITIES ==================== -->
+    <section id="view-doctors" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-700">Medical Excellence</span>
+        <h2 class="text-3xl font-extrabold text-medical-navy mt-1">Specialist Doctors & Hospital Services</h2>
+        <p class="text-slate-600 mt-2">Select any specialist below to directly book your OPD consultation.</p>
+      </div>
+
+      <div id="full-doctors-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14"></div>
+
+      <div class="bg-gradient-to-r from-medical-navy to-brand-900 rounded-3xl p-8 sm:p-10 text-white shadow-xl">
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-brand-500/20 text-brand-200 text-xs font-bold uppercase">Cashless & 24×7 Services</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold mt-3">Complete Clinical & Surgical Facilities</h3>
+            <ul class="mt-5 space-y-2.5 text-sm sm:text-base text-slate-200">
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-brand-400 mt-1"></i> 24-Hour Patient Admission (IPD) & Emergency Care</li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-brand-400 mt-1"></i> 24-Hour Normal Delivery & Caesarean (LSCS) Facility</li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-brand-400 mt-1"></i> Complex Laparoscopic & Open Surgeries</li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-brand-400 mt-1"></i> Complete Gynaecology, Orthopaedic, Urology & Cardiology Care</li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-brand-400 mt-1"></i> In-House Hormone Testing Lab & Radiology Diagnostics</li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-brand-400 mt-1"></i> 24-Hour Dedicated Ambulance Service (+91-8955617466)</li>
+            </ul>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-4">
+            <h4 class="text-lg font-bold text-white border-b border-white/15 pb-3">Empanelled Government Health Schemes</h4>
+            <div class="p-4 rounded-xl bg-white/10">
+              <p class="font-bold text-brand-300">1. ECHS Scheme</p>
+              <p class="text-xs text-slate-200 mt-1">24-Hour Free Cashless Treatment facility available for Ex-Servicemen & dependents.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/10">
+              <p class="font-bold text-brand-300">2. RGHS (Rajasthan Government Health Scheme)</p>
+              <p class="text-xs text-slate-200 mt-1">24-Hour Free Treatment under RGHS guidelines.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/10">
+              <p class="font-bold text-brand-300">3. Mukhyamantri Swasthya Bima Yojana</p>
+              <p class="text-xs text-slate-200 mt-1">24-Hour Free Cashless Treatment available for eligible beneficiaries.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: OPD TIMINGS & FEES ==================== -->
+    <section id="view-timings" class="view-section hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-700">Transparent Fee Structure</span>
+        <h2 class="text-3xl font-extrabold text-medical-navy mt-1">OPD Consultation Timings & Fees</h2>
+        <p class="text-slate-600 mt-2">Select your preferred time slot during booking. OPD fees are automatically calculated based on the slot timing.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-medical-navy text-white text-xs sm:text-sm uppercase tracking-wider">
+                <th class="py-4 px-6">Session</th>
+                <th class="py-4 px-6">OPD Timing Slot</th>
+                <th class="py-4 px-6">OPD Consultation Fee</th>
+                <th class="py-4 px-6 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm sm:text-base">
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-6 font-semibold text-slate-800">Morning OPD</td>
+                <td class="py-4 px-6 font-medium text-slate-700">9:00 AM to 1:30 PM</td>
+                <td class="py-4 px-6"><span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">₹200</span></td>
+                <td class="py-4 px-6 text-right">
+                  <button onclick="preselectSlotAndBook('9:00 AM to 1:30 PM')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Book Slot</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-6 font-semibold text-slate-800">Afternoon OPD</td>
+                <td class="py-4 px-6 font-medium text-slate-700">1:30 PM to 5:00 PM</td>
+                <td class="py-4 px-6"><span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">₹300</span></td>
+                <td class="py-4 px-6 text-right">
+                  <button onclick="preselectSlotAndBook('1:30 PM to 5:00 PM')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Book Slot</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-6 font-semibold text-slate-800">Early Evening OPD</td>
+                <td class="py-4 px-6 font-medium text-slate-700">5:00 PM to 6:30 PM</td>
+                <td class="py-4 px-6"><span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">₹200</span></td>
+                <td class="py-4 px-6 text-right">
+                  <button onclick="preselectSlotAndBook('5:00 PM to 6:30 PM')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Book Slot</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-6 font-semibold text-slate-800">Late Evening OPD</td>
+                <td class="py-4 px-6 font-medium text-slate-700">6:30 PM to 8:00 PM</td>
+                <td class="py-4 px-6"><span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">₹300</span></td>
+                <td class="py-4 px-6 text-right">
+                  <button onclick="preselectSlotAndBook('6:30 PM to 8:00 PM')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Book Slot</button>
+                </td>
+              </tr>
+              <tr class="bg-rose-50/40 hover:bg-rose-50 transition">
+                <td class="py-4 px-6 font-semibold text-rose-900">Night / Emergency OPD</td>
+                <td class="py-4 px-6 font-medium text-rose-800">After 8:00 PM</td>
+                <td class="py-4 px-6"><span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold">₹300</span></td>
+                <td class="py-4 px-6 text-right">
+                  <button onclick="preselectSlotAndBook('After 8:00 PM')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Book Slot</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Payment Info Cards -->
+      <div class="mt-10 grid md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold mb-3">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <h4 class="font-bold text-slate-900">Option 1: PhonePe</h4>
+          <p class="text-sm text-slate-500 mt-1">Pay OPD fee directly via PhonePe to:</p>
+          <p class="text-lg font-extrabold text-purple-700 mt-2 tracking-wide">9829227374</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-3">
+            <i class="fa-brands fa-google-pay text-xl"></i>
+          </div>
+          <h4 class="font-bold text-slate-900">Option 2: Google Pay (GPay)</h4>
+          <p class="text-sm text-slate-500 mt-1">Pay OPD fee directly via GPay to:</p>
+          <p class="text-lg font-extrabold text-blue-700 mt-2 tracking-wide">9829227374</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-3">
+            <i class="fa-solid fa-building-columns"></i>
+          </div>
+          <h4 class="font-bold text-slate-900">Option 3: Bank Transfer</h4>
+          <p class="text-xs text-slate-600 mt-1.5"><span class="font-semibold">A/C Name:</span> Prateek Hospital and Research Centre</p>
+          <p class="text-xs text-slate-600 mt-1"><span class="font-semibold">A/C No:</span> 0018021001455</p>
+          <p class="text-xs text-slate-600 mt-1"><span class="font-semibold">IFSC:</span> UCBA0000018</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PATIENT SIGNUP / LOGIN & OPD BOOKING ==================== -->
+    <section id="view-booking" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+      <!-- SUB-VIEW A: PATIENT AUTHENTICATION GATE (Mandatory Signup / Login First) -->
+      <div id="patient-auth-gate" class="max-w-xl mx-auto">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+          <div class="bg-medical-navy p-6 sm:p-8 text-white text-center">
+            <div class="w-14 h-14 rounded-2xl bg-brand-500/20 border border-brand-400/30 text-brand-300 flex items-center justify-center mx-auto mb-3">
+              <i class="fa-solid fa-user-plus text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold">Patient Account Required</h2>
+            <p class="text-slate-300 text-sm mt-1">Please create a patient account (Sign Up) or Log In first to book your OPD appointment.</p>
+          </div>
+
+          <!-- Auth Tabs -->
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+            <button id="tab-signup-btn" onclick="switchAuthTab('signup')" class="py-3.5 text-sm font-bold text-brand-700 border-b-2 border-brand-600 bg-white transition">
+              New Patient Sign Up
+            </button>
+            <button id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition">
+              Existing Patient Login
+            </button>
+          </div>
+
+          <!-- Sign Up Form -->
+          <form id="patient-signup-form" onsubmit="handlePatientSignup(event)" class="p-6 sm:p-8 space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Patient Full Name *</label>
+              <input type="text" id="signup-name" required placeholder="e.g., Rajesh Sharma" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mobile Number *</label>
+                <input type="tel" id="signup-phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email Address *</label>
+                <input type="email" id="signup-email" required placeholder="patient@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Age (Years) *</label>
+                <input type="number" id="signup-age" required min="0" max="120" placeholder="e.g., 34" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Gender *</label>
+                <select id="signup-gender" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm bg-white">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Create Password *</label>
+              <input type="password" id="signup-password" required minlength="4" placeholder="Minimum 4 characters" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/20 transition">
+              Create Account & Continue to OPD Booking
+            </button>
+          </form>
+
+          <!-- Login Form -->
+          <form id="patient-login-form" onsubmit="handlePatientLogin(event)" class="hidden p-6 sm:p-8 space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Registered Mobile Number or Email *</label>
+              <input type="text" id="login-identifier" required placeholder="Enter registered phone or email" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password *</label>
+              <input type="password" id="login-password" required placeholder="Enter your password" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-medical-navy hover:bg-medical-blue text-white font-bold text-sm shadow-lg transition">
+              Log In to Patient Portal
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: LOGGED-IN PATIENT BOOKING DASHBOARD -->
+      <div id="patient-booking-dashboard" class="hidden space-y-8">
+        <!-- Logged-In Patient Banner -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center font-extrabold text-lg">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Verified Patient Account</span>
+              <h3 id="patient-welcome-name" class="text-xl font-extrabold text-medical-navy">Welcome, Patient</h3>
+              <p id="patient-welcome-meta" class="text-xs sm:text-sm text-slate-500"></p>
+            </div>
+          </div>
+          <button onclick="handlePatientLogout()" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-bold transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+          </button>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Column: OPD Appointment Form -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg">
+            <div class="border-b border-slate-100 pb-4 mb-6">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Step 1 & 2</span>
+              <h3 class="text-2xl font-extrabold text-medical-navy">Book OPD Appointment</h3>
+              <p class="text-sm text-slate-500 mt-1">Fill out your consultation details, complete OPD fee payment, and enter your Transaction Ref. No.</p>
+            </div>
+
+            <form id="opd-booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-5">
+              <!-- Doctor Selection -->
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Select Specialist / Department *</label>
+                <select id="book-doctor" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm bg-white font-medium">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+
+              <!-- Date & Time Slot -->
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Preferred Appointment Date *</label>
+                  <input type="date" id="book-date" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Select OPD Timing Slot *</label>
+                  <select id="book-slot" onchange="updateCalculatedFee()" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm bg-white font-medium">
+                    <option value="9:00 AM to 1:30 PM" data-fee="200">9:00 AM to 1:30 PM (₹200)</option>
+                    <option value="1:30 PM to 5:00 PM" data-fee="300">1:30 PM to 5:00 PM (₹300)</option>
+                    <option value="5:00 PM to 6:30 PM" data-fee="200">5:00 PM to 6:30 PM (₹200)</option>
+                    <option value="6:30 PM to 8:00 PM" data-fee="300">6:30 PM to 8:00 PM (₹300)</option>
+                    <option value="After 8:00 PM" data-fee="300">After 8:00 PM (₹300)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Dynamic Fee Highlight Box -->
+              <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold uppercase text-brand-800">Payable OPD Consultation Fee</p>
+                  <p id="selected-slot-label" class="text-xs text-brand-700 mt-0.5">Slot: 9:00 AM to 1:30 PM</p>
+                </div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-brand-800" id="display-opd-fee">₹200</div>
+              </div>
+
+              <!-- Symptoms / Notes -->
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Health Issue / Symptoms (Optional)</label>
+                <textarea id="book-symptoms" rows="2" placeholder="Briefly describe your symptoms or health concern..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm"></textarea>
+              </div>
+
+              <!-- Payment Mode & Transaction Reference Number -->
+              <div class="pt-3 border-t border-slate-200 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Select Payment Method Used *</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="paymentMethod" value="PhonePe (9829227374)" checked class="peer sr-only" />
+                      <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-purple-600 peer-checked:bg-purple-50 text-center transition">
+                        <p class="text-xs font-extrabold text-purple-800">Option 1: PhonePe</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">9829227374</p>
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="paymentMethod" value="Google Pay / GPay (9829227374)" class="peer sr-only" />
+                      <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-center transition">
+                        <p class="text-xs font-extrabold text-blue-800">Option 2: GPay</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">9829227374</p>
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="paymentMethod" value="Bank Transfer (UCBA0000018)" class="peer sr-only" />
+                      <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                        <p class="text-xs font-extrabold text-emerald-800">Option 3: Bank A/C</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">0018021001455</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                    Payment Reference Number / UTR No. (Ref. No.) *
+                  </label>
+                  <input type="text" id="book-ref-no" required minlength="4" placeholder="Enter 12-digit UPI Ref. No. / Bank Transaction ID" class="w-full px-4 py-3 rounded-xl border-2 border-amber-300 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-mono font-semibold" />
+                  <p class="text-[11px] text-slate-500 mt-1">Please pay the OPD fee using any of the 3 hospital payment options on the right, then submit your Ref. No. here.</p>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-brand-600 to-medical-navy hover:from-brand-700 hover:to-medical-blue text-white font-extrabold text-sm sm:text-base shadow-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Submit Ref. No. & Confirm OPD Booking</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Official Hospital Payment Instructions -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-medical-navy text-white rounded-3xl p-6 sm:p-7 shadow-xl">
+              <div class="flex items-center gap-3 border-b border-white/15 pb-4 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-brand-500 text-medical-navy flex items-center justify-center font-bold">
+                  <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-lg">Official OPD Fee Payment</h4>
+                  <p class="text-xs text-slate-300">Pay via any option below & note Ref. No.</p>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <!-- Option 1: PhonePe -->
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/15">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Option 1 • PhonePe</span>
+                    <button type="button" onclick="copyText('9829227374', 'PhonePe Number')" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-semibold transition">
+                      <i class="fa-regular fa-copy mr-1"></i>Copy
+                    </button>
+                  </div>
+                  <p class="text-xl font-extrabold tracking-wider mt-1">9829227374</p>
+                </div>
+
+                <!-- Option 2: GPay -->
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/15">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Option 2 • Google Pay (GPay)</span>
+                    <button type="button" onclick="copyText('9829227374', 'GPay Number')" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-semibold transition">
+                      <i class="fa-regular fa-copy mr-1"></i>Copy
+                    </button>
+                  </div>
+                  <p class="text-xl font-extrabold tracking-wider mt-1">9829227374</p>
+                </div>
+
+                <!-- Option 3: Bank Account -->
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/15 space-y-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 block">Option 3 • Direct Bank Transfer</span>
+                  <div class="text-xs sm:text-sm space-y-1.5 pt-1">
+                    <div class="flex justify-between gap-2">
+                      <span class="text-slate-300">Account Name:</span>
+                      <span class="font-bold text-right">Prateek Hospital and Research Centre</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                      <span class="text-slate-300">Account Number:</span>
+                      <div class="flex items-center gap-2">
+                        <span class="font-mono font-bold text-brand-300">0018021001455</span>
+                        <button type="button" onclick="copyText('0018021001455', 'Account Number')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded">Copy</button>
+                      </div>
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                      <span class="text-slate-300">IFSC Code:</span>
+                      <div class="flex items-center gap-2">
+                        <span class="font-mono font-bold text-brand-300">UCBA0000018</span>
+                        <button type="button" onclick="copyText('UCBA0000018', 'IFSC Code')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded">Copy</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-200 leading-relaxed">
+                <i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i>
+                After submitting your Ref. No., your booking slip is generated immediately with instant <strong>WhatsApp (+91-8955617466)</strong> and <strong>Email (prateek.hospitalpilani@gmail.com)</strong> dispatch.
+              </div>
+            </div>
+
+            <!-- Patient's Own Booking History -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <h4 class="font-extrabold text-medical-navy text-lg mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-brand-600"></i>
+                <span>My Booked Appointments</span>
+              </h4>
+              <div id="patient-appointments-list" class="space-y-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: HOSPITAL ADMIN LOGIN & PORTAL ==================== -->
+    <section id="view-admin" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+      <!-- Admin Login Box -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 p-7 text-white text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-500/20 border border-brand-400/30 text-brand-300 flex items-center justify-center mx-auto mb-3">
+            <i class="fa-solid fa-user-shield text-2xl"></i>
+          </div>
+          <h2 class="text-2xl font-extrabold">Hospital Admin Portal</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1">Authorized Hospital Staff Access Only</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="p-6 sm:p-8 space-y-4">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <p class="font-bold"><i class="fa-solid fa-key mr-1"></i> Demo Admin Credentials:</p>
+            <p class="mt-0.5">Username: <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded">admin</code> • Password: <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded">prateek@2026</code></p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Admin Username</label>
+            <input type="text" id="admin-username" required placeholder="Enter admin username" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Admin Password</label>
+            <input type="password" id="admin-password" required placeholder="Enter admin password" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition">
+            Access OPD Management Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard Content -->
+      <div id="admin-dashboard-box" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Prateek Hospital & Research Centre</span>
+            <h2 class="text-2xl font-extrabold text-medical-navy">OPD Booking & Fee Verification Dashboard</h2>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportBookingsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+            <button onclick="handleAdminLogout()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-bold transition">
+              Logout Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold uppercase text-slate-500">Total OPD Bookings</p>
+            <p id="stat-total-bookings" class="text-3xl font-extrabold text-medical-navy mt-1">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold uppercase text-slate-500">Total OPD Fees Submitted</p>
+            <p id="stat-total-revenue" class="text-3xl font-extrabold text-emerald-600 mt-1">₹0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold uppercase text-slate-500">Pending Ref. Verification</p>
+            <p id="stat-pending-count" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold uppercase text-slate-500">Verified & Approved</p>
+            <p id="stat-verified-count" class="text-3xl font-extrabold text-brand-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+          <div class="relative flex-grow max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Search by Patient Name, Phone, Ref No., or Doctor..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <select id="admin-status-filter" onchange="renderAdminTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white outline-none">
+            <option value="ALL">All Booking Statuses</option>
+            <option value="Pending Verification">Pending Verification</option>
+            <option value="Verified & Confirmed">Verified & Confirmed</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <!-- Admin Bookings Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4">Booking ID</th>
+                  <th class="py-3.5 px-4">Patient Details</th>
+                  <th class="py-3.5 px-4">Specialist Doctor</th>
+                  <th class="py-3.5 px-4">Date & OPD Slot</th>
+                  <th class="py-3.5 px-4">Fee & Payment</th>
+                  <th class="py-3.5 px-4">Ref. No. / UTR</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Admin Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-tbody" class="divide-y divide-slate-200">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOOKING CONFIRMATION & WHATSAPP / EMAIL MODAL ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 animate-[fadeIn_0.2s_ease-out]">
+      <div class="bg-gradient-to-r from-emerald-600 to-brand-700 p-6 text-white text-center relative">
+        <button onclick="closeReceiptModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="w-14 h-14 rounded-full bg-white text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-md">
+          <i class="fa-solid fa-check text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-extrabold">OPD Appointment Submitted!</h3>
+        <p class="text-xs text-emerald-100 mt-1">Send your booking slip to Hospital WhatsApp & Email below to finalize.</p>
+      </div>
+
+      <div id="receipt-slip-content" class="p-6 space-y-3 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Direct WhatsApp & Email Dispatch Actions -->
+      <div class="px-6 pb-6 space-y-3">
+        <a id="whatsapp-dispatch-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-xl"></i>
+          <span>Send Booking on Hospital WhatsApp (+91-8955617466)</span>
+        </a>
+
+        <a id="email-dispatch-btn" href="#" class="w-full py-3.5 px-4 rounded-xl bg-medical-navy hover:bg-medical-blue text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-envelope text-base"></i>
+          <span>Send Booking via Email (prateek.hospitalpilani@gmail.com)</span>
+        </a>
+
+        <button onclick="closeReceiptModal()" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold text-xs">
+          Done & View My Appointments
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-medical-navy text-slate-300 mt-16 border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid md:grid-cols-3 gap-8">
+        <div>
+          <h4 class="text-white font-extrabold text-lg">Prateek Hospital & Research Centre</h4>
+          <p class="text-brand-300 text-xs font-semibold uppercase tracking-wider mt-1">Always Dedicated to Service</p>
+          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+            Ward No. 18, Near Bhagat Singh Circle,<br>
+            Pilani, District Jhunjhunu (Rajasthan) - 333031
+          </p>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">24×7 Emergency & OPD Desk</h4>
+          <ul class="space-y-2 text-sm">
+            <li><i class="fa-solid fa-phone text-brand-400 mr-2"></i> +91-8955617466, +91-8875282260</li>
+            <li><i class="fa-brands fa-whatsapp text-emerald-400 mr-2"></i> WhatsApp OPD: +91-8955617466</li>
+            <li><i class="fa-solid fa-envelope text-sky-400 mr-2"></i> prateek.hospitalpilani@gmail.com</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Quick Navigation</h4>
+          <div class="flex flex-col space-y-2 text-sm">
+            <button onclick="switchView('home')" class="text-left hover:text-white transition">Home</button>
+            <button onclick="switchView('doctors')" class="text-left hover:text-white transition">Our Specialist Doctors</button>
+            <button onclick="switchView('timings')" class="text-left hover:text-white transition">OPD Timings & Fee Chart</button>
+            <button onclick="switchView('booking')" class="text-left hover:text-white transition">Patient Sign Up & OPD Booking</button>
+            <button onclick="switchView('admin')" class="text-left hover:text-white transition">Hospital Admin Login</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-400">
+        © 2026 Prateek Hospital and Research Centre, Pilani. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // ==================== HOSPITAL DATA ====================
+    const DOCTORS = [
+      {
+        id: 'dr-rinku',
+        name: 'Dr. Rinku Singh',
+        qualification: 'M.B.B.S., M.D., OBG.',
+        specialty: 'Obstetrics & Gynaecology Specialist',
+        icon: 'fa-person-pregnant',
+        color: 'rose',
+        desc: '24-Hour Normal & Caesarean Delivery, High-Risk Pregnancy & Women’s Health Care.'
+      },
+      {
+        id: 'dr-prashant',
+        name: 'Dr. Prashant Singh',
+        qualification: 'M.B.B.S., D.ORTHO.',
+        specialty: 'Bone & Joint / Orthopaedic Specialist',
+        icon: 'fa-bone',
+        color: 'amber',
+        desc: 'Fracture Management, Joint Pain, Arthritis, Trauma & Orthopaedic Surgeries.'
+      },
+      {
+        id: 'dr-narendra',
+        name: 'Dr. Narendra Varma',
+        qualification: 'M.B.B.S., M.D., PHYSICIAN',
+        specialty: 'General Physician & Critical Care',
+        icon: 'fa-stethoscope',
+        color: 'teal',
+        desc: 'Diabetes, Hypertension, Cardiac Care, Fever, Thyroid & General Medicine.'
+      },
+      {
+        id: 'dr-aditya',
+        name: 'Dr. Aditya Choudhary',
+        qualification: 'M.B.B.S., M.D., RADIOLOGY',
+        specialty: 'Consultant Radiologist',
+        icon: 'fa-x-ray',
+        color: 'sky',
+        desc: 'Advanced Ultrasound, Color Doppler, Digital X-Ray & Diagnostic Imaging.'
+      },
+      {
+        id: 'dr-pawan',
+        name: 'Dr. Pawan Kumar',
+        qualification: 'M.B.B.S., M.D., (PAED)',
+        specialty: 'Newborn & Child / Paediatric Specialist',
+        icon: 'fa-baby',
+        color: 'indigo',
+        desc: 'Neonatal Care, Child Vaccination, Growth Monitoring & Paediatric Emergencies.'
+      },
+      {
+        id: 'dr-harish',
+        name: 'Dr. Harish',
+        qualification: 'M.B.B.S., M.D., MCH.',
+        specialty: 'Consultant Urologist',
+        icon: 'fa-kidneys',
+        color: 'emerald',
+        desc: 'Kidney Stone Treatment, Prostate Care, Laparoscopic & Endoscopic Urology.'
+      }
+    ];
+
+    const FACILITIES = [
+      { title: '24-Hour Patient Admission', desc: 'Round-the-clock IPD wards & emergency medical care.', icon: 'fa-bed-pulse' },
+      { title: '24-Hour Maternity & Delivery', desc: 'Normal & Caesarean delivery facility available 24×7.', icon: 'fa-baby-carriage' },
+      { title: 'Laparoscopic & Open Surgery', desc: 'Advanced keyhole & general surgical procedures.', icon: 'fa-scalpel' },
+      { title: 'Bone & Joint Care', desc: 'Dedicated trauma & orthopaedic specialist services.', icon: 'fa-crutch' },
+      { title: 'Heart & General Medicine', desc: 'Comprehensive cardiac & internal medicine unit.', icon: 'fa-heart-pulse' },
+      { title: '24-Hour Ambulance Service', desc: 'Rapid emergency ambulance dispatch in Pilani.', icon: 'fa-truck-medical' },
+      { title: 'Hormone Testing Lab', desc: 'In-house hormone assay & pathology diagnostics.', icon: 'fa-vial-virus' },
+      { title: 'Cashless Govt. Schemes', desc: 'ECHS, RGHS & Mukhyamantri Swasthya Bima Yojana.', icon: 'fa-file-medical' }
+    ];
+
+    const SLOT_FEES = {
+      '9:00 AM to 1:30 PM': 200,
+      '1:30 PM to 5:00 PM': 300,
+      '5:00 PM to 6:30 PM': 200,
+      '6:30 PM to 8:00 PM': 300,
+      'After 8:00 PM': 300
+    };
+
+    const HOSPITAL_WHATSAPP = '918955617466';
+    const HOSPITAL_EMAIL = 'prateek.hospitalpilani@gmail.com';
+
+    // ==================== STATE MANAGEMENT ====================
+    const STORAGE_KEYS = {
+      PATIENTS: 'prateek_hospital_patients_v1',
+      CURRENT_PATIENT: 'prateek_hospital_current_patient_v1',
+      BOOKINGS: 'prateek_hospital_bookings_v1',
+      ADMIN_SESSION: 'prateek_hospital_admin_session_v1'
+    };
+
+    function getPatients() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.PATIENTS)) || [];
+      } catch { return []; }
+    }
+
+    function savePatients(list) {
+      localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(list));
+    }
+
+    function getCurrentPatient() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_PATIENT));
+      } catch { return null; }
+    }
+
+    function setCurrentPatient(patient) {
+      if (patient) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_PATIENT, JSON.stringify(patient));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_PATIENT);
+      }
+      updateNavPatientUI();
+    }
+
+    function getBookings() {
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS));
+        if (existing && Array.isArray(existing)) return existing;
+      } catch {}
+      // Seed 1 sample booking so Admin dashboard looks clear on first visit
+      const sample = [
+        {
+          bookingId: 'PHRC-1001',
+          patientName: 'Vikram Singh Rathore',
+          patientPhone: '9829012345',
+          patientEmail: 'vikram.pilani@example.com',
+          patientAge: '42',
+          patientGender: 'Male',
+          doctorName: 'Dr. Narendra Varma (General Physician)',
+          date: new Date().toISOString().split('T')[0],
+          slot: '9:00 AM to 1:30 PM',
+          fee: 200,
+          paymentMethod: 'PhonePe (9829227374)',
+          refNo: '433519827410',
+          symptoms: 'Routine blood pressure & general checkup',
+          status: 'Verified & Confirmed',
+          createdAt: new Date().toLocaleString('en-IN')
+        }
+      ];
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(sample));
+      return sample;
+    }
+
+    function saveBookings(list) {
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(list));
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDoctors();
+      renderFacilities();
+      populateDoctorSelect();
+      setMinBookingDate();
+      updateNavPatientUI();
+      updateCalculatedFee();
+    });
+
+    function setMinBookingDate() {
+      const dateInput = document.getElementById('book-date');
+      if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+        dateInput.value = today;
+      }
+    }
+
+    // ==================== UI RENDERERS ====================
+    function renderDoctors() {
+      const createCard = (doc) => `
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid ${doc.icon}"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">${doc.qualification}</span>
+            </div>
+            <h4 class="text-lg font-extrabold text-medical-navy mt-4">${doc.name}</h4>
+            <p class="text-xs font-bold text-brand-700 uppercase tracking-wide mt-0.5">${doc.specialty}</p>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">${doc.desc}</p>
+          </div>
+          <button onclick="bookWithDoctor('${doc.name} (${doc.specialty})')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-brand-700 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>Book OPD Appointment</span>
+          </button>
+        </div>
+      `;
+
+      const html = DOCTORS.map(createCard).join('');
+      const homeGrid = document.getElementById('home-doctors-grid');
+      const fullGrid = document.getElementById('full-doctors-grid');
+      if (homeGrid) homeGrid.innerHTML = html;
+      if (fullGrid) fullGrid.innerHTML = html;
+    }
+
+    function renderFacilities() {
+      const grid = document.getElementById('facilities-grid');
+      if (!grid) return;
+      grid.innerHTML = FACILITIES.map(f => `
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center mb-3 shadow-sm">
+            <i class="fa-solid ${f.icon}"></i>
+          </div>
+          <h4 class="font-bold text-medical-navy text-sm sm:text-base">${f.title}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">${f.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function populateDoctorSelect() {
+      const select = document.getElementById('book-doctor');
+      if (!select) return;
+      select.innerHTML = DOCTORS.map(d => {
+        const label = `${d.name} (${d.specialty})`;
+        return `<option value="${label}">${label} — ${d.qualification}</option>`;
+      }).join('');
+    }
+
+    // ==================== NAVIGATION & VIEWS ====================
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        if (btn.dataset.view === viewName) {
+          btn.classList.add('text-brand-700');
+        } else {
+          btn.classList.remove('text-brand-700');
+        }
+      });
+
+      if (viewName === 'booking') {
+        refreshBookingView();
+      } else if (viewName === 'admin') {
+        refreshAdminView();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function bookWithDoctor(doctorLabel) {
+      switchView('booking');
+      const select = document.getElementById('book-doctor');
+      if (select) select.value = doctorLabel;
+    }
+
+    function preselectSlotAndBook(slotValue) {
+      switchView('booking');
+      const slotSelect = document.getElementById('book-slot');
+      if (slotSelect) {
+        slotSelect.value = slotValue;
+        updateCalculatedFee();
+      }
+    }
+
+    // ==================== PATIENT SIGNUP & LOGIN ====================
+    function switchAuthTab(tab) {
+      const signupForm = document.getElementById('patient-signup-form');
+      const loginForm = document.getElementById('patient-login-form');
+      const signupBtn = document.getElementById('tab-signup-btn');
+      const loginBtn = document.getElementById('tab-login-btn');
+
+      if (tab === 'signup') {
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        signupBtn.className = 'py-3.5 text-sm font-bold text-brand-700 border-b-2 border-brand-600 bg-white transition';
+        loginBtn.className = 'py-3.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition';
+      } else {
+        signupForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        loginBtn.className = 'py-3.5 text-sm font-bold text-brand-700 border-b-2 border-brand-600 bg-white transition';
+        signupBtn.className = 'py-3.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition';
+      }
+    }
+
+    function handlePatientSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const phone = document.getElementById('signup-phone').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const age = document.getElementById('signup-age').value.trim();
+      const gender = document.getElementById('signup-gender').value;
+      const password = document.getElementById('signup-password').value;
+
+      const patients = getPatients();
+      if (patients.some(p => p.phone === phone || p.email === email)) {
+        showToast('An account with this phone or email already exists. Please log in.', 'error');
+        switchAuthTab('login');
+        document.getElementById('login-identifier').value = phone;
+        return;
+      }
+
+      const newPatient = {
+        id: 'PAT-' + Date.now(),
+        name,
+        phone,
+        email,
+        age,
+        gender,
+        password
+      };
+
+      patients.push(newPatient);
+      savePatients(patients);
+      setCurrentPatient(newPatient);
+      showToast(`Account created! Welcome, ${name}. You can now book your OPD appointment.`, 'success');
+      refreshBookingView();
+    }
+
+    function handlePatientLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const patients = getPatients();
+      const matched = patients.find(
+        p => (p.phone === identifier || p.email.toLowerCase() === identifier) && p.password === password
+      );
+
+      if (!matched) {
+        showToast('Invalid phone/email or password. If you are new, please Sign Up first.', 'error');
+        return;
+      }
+
+      setCurrentPatient(matched);
+      showToast(`Welcome back, ${matched.name}!`, 'success');
+      refreshBookingView();
+    }
+
+    function handlePatientLogout() {
+      setCurrentPatient(null);
+      showToast('Logged out from patient account.', 'info');
+      refreshBookingView();
+    }
+
+    function updateNavPatientUI() {
+      const container = document.getElementById('nav-patient-area');
+      if (!container) return;
+      const patient = getCurrentPatient();
+
+      if (patient) {
+        container.innerHTML = `
+          <button onclick="switchView('booking')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-check"></i>
+            <span class="max-w-[100px] truncate">${patient.name.split(' ')[0]}</span>
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="switchView('booking')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Patient Sign Up / Book
+          </button>
+        `;
+      }
+    }
+
+    function refreshBookingView() {
+      const patient = getCurrentPatient();
+      const authGate = document.getElementById('patient-auth-gate');
+      const dashboard = document.getElementById('patient-booking-dashboard');
+
+      if (!patient) {
+        authGate.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+      } else {
+        authGate.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        document.getElementById('patient-welcome-name').textContent = `Welcome, ${patient.name}`;
+        document.getElementById('patient-welcome-meta').textContent = `Phone: +91-${patient.phone} • Email: ${patient.email} • Age/Gender: ${patient.age} Yrs / ${patient.gender}`;
+        renderPatientAppointments();
+      }
+    }
+
+    // ==================== OPD FEE CALCULATION & BOOKING ====================
+    function updateCalculatedFee() {
+      const slotSelect = document.getElementById('book-slot');
+      if (!slotSelect) return;
+      const slot = slotSelect.value;
+      const fee = SLOT_FEES[slot] || 200;
+      document.getElementById('display-opd-fee').textContent = `₹${fee}`;
+      document.getElementById('selected-slot-label').textContent = `Selected Timing: ${slot}`;
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const patient = getCurrentPatient();
+      if (!patient) {
+        showToast('Please sign up or log in first.', 'error');
+        return;
+      }
+
+      const doctorName = document.getElementById('book-doctor').value;
+      const date = document.getElementById('book-date').value;
+      const slot = document.getElementById('book-slot').value;
+      const fee = SLOT_FEES[slot] || 200;
+      const symptoms = document.getElementById('book-symptoms').value.trim() || 'General OPD Consultation';
+      const paymentMethodEl = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = paymentMethodEl ? paymentMethodEl.value : 'PhonePe (9829227374)';
+      const refNo = document.getElementById('book-ref-no').value.trim();
+
+      if (!refNo) {
+        showToast('Please enter the Payment Reference Number (Ref. No.) after paying the OPD fee.', 'error');
+        return;
+      }
+
+      const bookings = getBookings();
+      const bookingId = 'PHRC-' + (1001 + bookings.length);
+
+      const newBooking = {
+        bookingId,
+        patientId: patient.id,
+        patientName: patient.name,
+        patientPhone: patient.phone,
+        patientEmail: patient.email,
+        patientAge: patient.age,
+        patientGender: patient.gender,
+        doctorName,
+        date,
+        slot,
+        fee,
+        paymentMethod,
+        refNo,
+        symptoms,
+        status: 'Pending Verification',
+        createdAt: new Date().toLocaleString('en-IN')
+      };
+
+      bookings.unshift(newBooking);
+      saveBookings(bookings);
+
+      document.getElementById('book-ref-no').value = '';
+      document.getElementById('book-symptoms').value = '';
+
+      renderPatientAppointments();
+      openReceiptModal(newBooking);
+      showToast('OPD Booking recorded! Please send details via WhatsApp & Email.', 'success');
+    }
+
+    function openReceiptModal(booking) {
+      const modal = document.getElementById('receipt-modal');
+      const content = document.getElementById('receipt-slip-content');
+
+      content.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex justify-between border-b border-slate-200 pb-2">
+            <span class="text-slate-500">Booking ID:</span>
+            <span class="font-extrabold text-medical-navy">${booking.bookingId}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Patient Name:</span>
+            <span class="font-bold text-slate-900">${booking.patientName} (${booking.patientAge}/${booking.patientGender})</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Patient Mobile:</span>
+            <span class="font-semibold text-slate-800">+91-${booking.patientPhone}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Doctor:</span>
+            <span class="font-bold text-brand-700 text-right">${booking.doctorName}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Date & OPD Slot:</span>
+            <span class="font-semibold text-slate-800">${booking.date} | ${booking.slot}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">OPD Fee Paid:</span>
+            <span class="font-extrabold text-emerald-700">₹${booking.fee}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Payment Mode:</span>
+            <span class="font-semibold text-slate-800">${booking.paymentMethod}</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-slate-200">
+            <span class="text-slate-500">Transaction Ref. No.:</span>
+            <span class="font-mono font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">${booking.refNo}</span>
+          </div>
+        </div>
+      `;
+
+      // Format Message for WhatsApp & Email
+      const formattedMessage =
+`*PRATEEK HOSPITAL & RESEARCH CENTRE, PILANI*
+_New OPD Appointment Booking_
+--------------------------------
+*Booking ID:* ${booking.bookingId}
+*Patient Name:* ${booking.patientName} (${booking.patientAge} Yrs / ${booking.patientGender})
+*Patient Mobile:* +91-${booking.patientPhone}
+*Patient Email:* ${booking.patientEmail}
+*Specialist:* ${booking.doctorName}
+*Appointment Date:* ${booking.date}
+*OPD Timing Slot:* ${booking.slot}
+*OPD Fee Paid:* Rs. ${booking.fee}
+*Payment Option:* ${booking.paymentMethod}
+*Transaction Ref. No.:* ${booking.refNo}
+*Symptoms/Notes:* ${booking.symptoms}
+--------------------------------
+Please verify Ref. No. and confirm OPD token.`;
+
+      const waUrl = `https://wa.me/${HOSPITAL_WHATSAPP}?text=${encodeURIComponent(formattedMessage)}`;
+      const emailSubject = `OPD Appointment Booking - ${booking.bookingId} (${booking.patientName})`;
+      const plainEmailBody = formattedMessage.replace(/\*/g, '').replace(/_/g, '');
+      const mailtoUrl = `mailto:${HOSPITAL_EMAIL}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(plainEmailBody)}`;
+
+      document.getElementById('whatsapp-dispatch-btn').href = waUrl;
+      document.getElementById('email-dispatch-btn').href = mailtoUrl;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    function renderPatientAppointments() {
+      const patient = getCurrentPatient();
+      const container = document.getElementById('patient-appointments-list');
+      if (!patient || !container) return;
+
+      const myBookings = getBookings().filter(
+        b => b.patientPhone === patient.phone || b.patientEmail === patient.email
+      );
+
+      if (myBookings.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 italic">No OPD appointments booked yet. Fill the form on the left to book your first appointment.</p>`;
+        return;
+      }
+
+      container.innerHTML = myBookings.map(b => {
+        const badgeColor = b.status === 'Verified & Confirmed'
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-amber-100 text-amber-800';
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-medical-navy">${b.bookingId}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${badgeColor}">${b.status}</span>
+            </div>
+            <p class="font-bold text-brand-700">${b.doctorName}</p>
+            <p class="text-slate-600"><i class="fa-regular fa-calendar mr-1"></i>${b.date} • ${b.slot}</p>
+            <div class="flex justify-between items-center pt-1 border-t border-slate-200/80">
+              <span class="text-slate-500">Fee: <strong>₹${b.fee}</strong> • Ref: <code class="font-mono font-bold">${b.refNo}</code></span>
+              <button onclick='openReceiptModal(${JSON.stringify(b).replace(/'/g, "&#39;")})' class="text-brand-700 font-bold hover:underline">
+                Slip / Send →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== HOSPITAL ADMIN PORTAL ====================
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('admin-username').value.trim();
+      const pass = document.getElementById('admin-password').value.trim();
+
+      if (user === 'admin' && pass === 'prateek@2026') {
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
+        showToast('Logged in to Hospital Admin Portal.', 'success');
+        refreshAdminView();
+      } else {
+        showToast('Invalid Admin credentials. Use admin / prateek@2026', 'error');
+      }
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      showToast('Admin logged out.', 'info');
+      refreshAdminView();
+    }
+
+    function refreshAdminView() {
+      const isLoggedIn = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true';
+      const loginBox = document.getElementById('admin-login-box');
+      const dashBox = document.getElementById('admin-dashboard-box');
+
+      if (isLoggedIn) {
+        loginBox.classList.add('hidden');
+        dashBox.classList.remove('hidden');
+        renderAdminTable();
+      } else {
+        loginBox.classList.remove('hidden');
+        dashBox.classList.add('hidden');
+      }
+    }
+
+    function renderAdminTable() {
+      const bookings = getBookings();
+      const search = (document.getElementById('admin-search')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('admin-status-filter')?.value || 'ALL';
+
+      // Update KPI Stats
+      const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.fee || 0), 0);
+      const pendingCount = bookings.filter(b => b.status === 'Pending Verification').length;
+      const verifiedCount = bookings.filter(b => b.status === 'Verified & Confirmed' || b.status === 'Completed').length;
+
+      document.getElementById('stat-total-bookings').textContent = bookings.length;
+      document.getElementById('stat-total-revenue').textContent = `₹${totalRevenue}`;
+      document.getElementById('stat-pending-count').textContent = pendingCount;
+      document.getElementById('stat-verified-count').textContent = verifiedCount;
+
+      const filtered = bookings.filter(b => {
+        const matchesStatus = statusFilter === 'ALL' || b.status === statusFilter;
+        const matchesSearch =
+          b.patientName.toLowerCase().includes(search) ||
+          b.patientPhone.includes(search) ||
+          b.refNo.toLowerCase().includes(search) ||
+          b.doctorName.toLowerCase().includes(search) ||
+          b.bookingId.toLowerCase().includes(search);
+        return matchesStatus && matchesSearch;
+      });
+
+      const tbody = document.getElementById('admin-bookings-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">No OPD booking records match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        let statusBadge = 'bg-amber-100 text-amber-800';
+        if (b.status === 'Verified & Confirmed') statusBadge = 'bg-emerald-100 text-emerald-800';
+        if (b.status === 'Completed') statusBadge = 'bg-slate-200 text-slate-800';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 font-extrabold text-medical-navy whitespace-nowrap">${b.bookingId}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-slate-900">${b.patientName}</p>
+              <p class="text-xs text-slate-500">+91-${b.patientPhone} • ${b.patientAge}Y/${b.patientGender}</p>
+            </td>
+            <td class="py-3.5 px-4 font-medium text-slate-800">${b.doctorName}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <p class="font-semibold text-slate-800">${b.date}</p>
+              <p class="text-xs text-brand-700 font-medium">${b.slot}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-extrabold text-emerald-700">₹${b.fee}</p>
+              <p class="text-[11px] text-slate-500">${b.paymentMethod}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-mono text-xs font-bold bg-amber-50 border border-amber-200 text-amber-900 px-2 py-1 rounded">${b.refNo}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadge}">${b.status}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+              ${b.status === 'Pending Verification' ? `
+                <button onclick="updateBookingStatus('${b.bookingId}', 'Verified & Confirmed')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Verify Ref
+                </button>
+              ` : ''}
+              ${b.status !== 'Completed' ? `
+                <button onclick="updateBookingStatus('${b.bookingId}', 'Completed')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                  Complete
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateBookingStatus(bookingId, newStatus) {
+      const bookings = getBookings();
+      const idx = bookings.findIndex(b => b.bookingId === bookingId);
+      if (idx !== -1) {
+        bookings[idx].status = newStatus;
+        saveBookings(bookings);
+        renderAdminTable();
+        showToast(`Booking ${bookingId} marked as ${newStatus}.`, 'success');
+      }
+    }
+
+    function exportBookingsCSV() {
+      const bookings = getBookings();
+      const headers = ['Booking ID', 'Patient Name', 'Phone', 'Email', 'Age', 'Gender', 'Doctor', 'Date', 'OPD Slot', 'Fee (INR)', 'Payment Method', 'Ref No', 'Status'];
+      const rows = bookings.map(b => [
+        b.bookingId, b.patientName, b.patientPhone, b.patientEmail, b.patientAge, b.patientGender,
+        `"${b.doctorName}"`, b.date, `"${b.slot}"`, b.fee, `"${b.paymentMethod}"`, `"${b.refNo}"`, b.status
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Prateek_Hospital_OPD_Bookings_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('OPD Bookings exported to CSV.', 'success');
+    }
+
+    // ==================== UTILITIES ====================
+    function copyText(text, label) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`${label} (${text}) copied to clipboard!`, 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-700 text-white',
+        error: 'bg-rose-900 border-rose-700 text-white',
+        info: 'bg-slate-900 border-slate-700 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        info: 'fa-circle-info text-brand-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+  </script>
+</body>
+</html>
